@@ -9,7 +9,7 @@ create table if not exists public.couples (
   collection      text,                          -- The Feature / The Short Film
   wedding_date    date,
   venue           text,
-  stage_index     int not null default -1,       -- -1 before wedding, 0..6 client stages
+  stage_index     int not null default -1,       -- -1 until footage is ingested (or before the wedding), 0..6 client stages
   stage_dates     jsonb not null default '[]',   -- 7 dates (or null), one per stage
   deliverables    jsonb not null default '[]',   -- [{name, desc, status, date, link}]
   film_link       text,                          -- VidFlow, only once delivered

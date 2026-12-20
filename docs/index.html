@@ -287,12 +287,29 @@ const STAGES = [
   {n:'Delivered', t:'It is ready. Grab your favorite people, press play, and relive it all.'}
 ];
 const PRE = {n:'Counting down to your wedding', t:'We are getting ready for your big day. Once it is filmed, this dashboard will follow your film through every step until it premieres.'};
+const PRE_TODAY = {n:'Your wedding day is here', t:'Congratulations on your wedding day. As soon as your footage is secured, this dashboard will follow your film through every step until it premieres.'};
+const PRE_AFTER = {n:'Your wedding day is filmed', t:'We will update this dashboard as soon as your footage is secured. Then you can follow your film through every step until it premieres.'};
 
 const DEMO_COUPLE = {id:'demo', names:'Ava & Marcus', collection:'The Feature', wedding_date:'2026-08-22', venue:'Hotel Emma, San Antonio',
   stage_index:2, stage_dates:['2026-08-24','2026-09-14','2026-09-22',null,null,null,null], delivery_window:'Jan to Feb 2027', last_update:'2026-09-22',
   film_link:'https://vidflow.co', raw_link:'https://www.dropbox.com'};
 
 function esc(s){return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function daysUntil(iso){
+  if (!iso) return null;
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const day = new Date(iso.slice(0,10)+'T00:00:00');
+  return Math.round((day - today) / 86400000);
+}
+function waitingCopy(c){
+  const days = daysUntil(c.wedding_date);
+  if (days == null) return {stage: PRE, now: '<strong>Getting ready for your wedding</strong>'};
+  if (days > 1) return {stage: PRE, now: 'Your wedding is in <strong>'+days+' days</strong>'};
+  if (days === 1) return {stage: PRE, now: 'Your wedding is in <strong>1 day</strong>'};
+  if (days === 0) return {stage: PRE_TODAY, now: '<strong>Your wedding is today</strong>'};
+  return {stage: PRE_AFTER, now: '<strong>Waiting for your footage</strong>'};
+}
 function pad(n){return String(n).padStart(2,'0');}
 function fmt(iso, withYear){ if(!iso) return ''; const d = new Date(iso.slice(0,10)+'T12:00:00'); return d.toLocaleDateString('en-US', withYear===false ? {month:'short',day:'numeric'} : {month:'short',day:'numeric',year:'numeric'}); }
 function safeUrl(u){ return typeof u === 'string' && /^https:\/\//i.test(u) ? u : null; }
@@ -323,10 +340,10 @@ function render(c){
   const past = c.wedding_date && new Date(c.wedding_date+'T23:59:00') < new Date();
   $('meta').innerHTML = (c.wedding_date ? '<span>'+(past?'Filmed ':'')+esc(fmt(c.wedding_date))+'</span>' : '') + (c.venue ? '<span>'+esc(c.venue)+'</span>' : '');
 
-  const stage = i < 0 ? PRE : STAGES[Math.min(i,6)];
-  if (i < 0) {
-    const days = c.wedding_date ? Math.max(0, Math.ceil((new Date(c.wedding_date+'T12:00:00') - new Date())/86400000)) : null;
-    $('nowText').innerHTML = days != null ? 'Your wedding is in <strong>'+days+' day'+(days===1?'':'s')+'</strong>' : '<strong>Getting ready for your wedding</strong>';
+  const wait = i < 0 ? waitingCopy(c) : null;
+  const stage = wait ? wait.stage : STAGES[Math.min(i,6)];
+  if (wait) {
+    $('nowText').innerHTML = wait.now;
   } else {
     $('nowText').innerHTML = (i===6 ? '' : 'Now: ') + '<strong>'+esc(stage.n)+'</strong>';
   }

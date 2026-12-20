@@ -20,6 +20,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
+      - name: Check client stage rules
+        run: node --test sync/client-stage.test.mjs
       - name: Install email sender
         run: npm install --no-save --no-audit --no-fund nodemailer@6.9.15
       - name: Sync
