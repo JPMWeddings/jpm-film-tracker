@@ -3,6 +3,8 @@
 // Copies ONLY client-safe fields. Never copies money, notes, editor names or the internal proxy Dropbox link.
 // Never deletes anything: couples whose Film Tracker box is unticked just lose sign-in access (emails cleared).
 
+import { clientStage } from './client-stage.mjs';
+
 const { NOTION_TOKEN, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, GMAIL_USER, GMAIL_APP_PASSWORD } = process.env;
 const SITE = 'https://films.jpmweddings.com';
 const EMAIL_DELAY_MIN = 10;
@@ -21,7 +23,6 @@ const NOTION = { Authorization: `Bearer ${NOTION_TOKEN}`, 'Notion-Version': '202
 const SB = { apikey: SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`, 'Content-Type': 'application/json' };
 
 // Pipeline order (Justin, 2026-10-02): review and approve the cut BEFORE color and sound.
-const POST_STAGE = { 'Ingest': 0, 'Culling': 1, 'Ready to Edit': 1, 'In Post': 2, 'Matt Review': 3, 'Approved': 3, 'Color': 4, 'Mix & Master': 5, 'Delivered': 6 };
 
 const PACKAGES = {
   'The Feature': [
@@ -99,11 +100,9 @@ async function buildCouple(w) {
   const weddingDate = p.date(W['Wedding Date']);
   const today = todayCT();
   const wStage = p.select(W['Stage']);
-  let stage;
-  if (weddingDate && weddingDate > today) stage = -1;
-  else if (wStage === 'Delivered' || wStage === 'Complete') stage = 6;
-  else if (p.select(B['Post Stage']) in POST_STAGE) stage = POST_STAGE[p.select(B['Post Stage'])];
-  else stage = weddingDate ? 0 : -1;
+  // Stay at -1 until Post Stage is set (Ingest or higher) or the wedding is Delivered/Complete.
+  // Do not treat the wedding date arriving as Footage secured: cards may not be transferred yet.
+  const stage = clientStage({ weddingDate, today, weddingStage: wStage, postStage: p.select(B['Post Stage']) });
 
   const d = k => p.date(B[k]);
   // Post Stage Delivered counts as delivered even if the Weddings Stage and Delivered Date were not filled in (Justin, 2026-10-03).

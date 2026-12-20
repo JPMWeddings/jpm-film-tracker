@@ -40,14 +40,14 @@ In Squarespace > Domains > jpmweddings.com > DNS, add a record: Type `CNAME`, Ho
 
 ## 5. Test with a TEST couple
 1. In Notion Weddings, add a row `TEST Ava + Marcus`, a past wedding date, Package, **Client Email = your own email**, tick **Film Tracker**. Link it to a TEST Editing Backlog row.
-2. Run the workflow (or wait up to an hour). Open films.jpmweddings.com, enter your email, tap the link in your inbox.
-3. Change the TEST Post Stage, run the workflow again, and refresh. Try **Add your photo**.
+2. Run the workflow (or wait up to an hour). Open films.jpmweddings.com, enter your email, tap the link in your inbox. Until **Post Stage** is set, the dashboard stays in the waiting state (no Footage secured email).
+3. Set the TEST **Post Stage** to **Ingest** (or change it later), run the workflow again, and refresh. Try **Add your photo**.
 
 ---
 
 ## Day to day
 - **Give a couple access:** fill in **Client Email** (and **Client Email 2** for their partner), tick **Film Tracker**. Grecel sends them the link: films.jpmweddings.com (draft for Justin's approval).
-- **Progress:** updates by itself from the Editing Backlog every hour. To update right now: GitHub > Actions > Run workflow (or ask Claude).
+- **Progress:** updates by itself from the Editing Backlog every hour. Footage secured (and the matching email) starts only after **Post Stage** is set to **Ingest** or higher, not just because the wedding date arrived. To update right now: GitHub > Actions > Run workflow (or ask Claude).
 - **Deliver links:** paste the VidFlow link in **Client Film Link** and the client raw footage link in **Raw Footage Link** (never the proxy link). They only appear once **Episode Delivered** / **Raw Footage Delivered** dates are set. Or just tell Claude the links.
 - **Delivery window:** tick **Show Delivery Window** to show an estimate (from Delivery Due, a one-month window).
 - **Remove access:** untick **Film Tracker**. Their sign-in stops working at the next sync. Nothing is deleted.
